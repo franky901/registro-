@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Registro">
+<meta name="theme-color" content="#0a0a0f">
+<title>Registro Lavoro</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0a0a0f}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',sans-serif;
+  color:#f0f0f5;max-width:430px;margin:0 auto;
+  display:flex;flex-direction:column;min-height:100vh;
+  padding-top:env(safe-area-inset-top);
+}
+input,button{font-family:inherit}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+
+.header{padding:18px 20px 0;background:#0f0f1a}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.header-title-small{font-size:11px;color:#444;font-weight:600;letter-spacing:2px;text-transform:uppercase}
+.header-title{font-size:22px;font-weight:700;letter-spacing:-0.5px}
+.filtro-badge{background:#1a1a2e;border:1px solid #2a2a4a;border-radius:20px;padding:6px 12px;font-size:11px;color:#8888ff;cursor:pointer;border:none}
+
+.totali{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.tot-card{border-radius:14px;padding:10px 10px}
+.tot-lbl{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;font-weight:600}
+.tot-val{font-size:14px;font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.mesi-scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+.mesi-scroll::-webkit-scrollbar{display:none}
+.mese-btn{flex-shrink:0;padding:5px 12px;border-radius:20px;border:none;font-size:11px;font-weight:600;cursor:pointer}
+
+.content{flex:1;overflow-y:auto;padding:0 20px 90px}
+
+.section{display:none;padding-top:16px}
+.section.active{display:flex;flex-direction:column;gap:14px}
+
+.field-label{font-size:10px;color:#444;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;font-weight:600;display:block}
+
+.tipo-toggle{display:grid;grid-template-columns:1fr 1fr;background:#111;border-radius:16px;padding:4px}
+.tipo-btn{padding:14px 0;border:none;cursor:pointer;border-radius:13px;font-weight:700;font-size:15px;transition:all 0.2s;background:transparent;color:#444}
+.tipo-btn.active-e{background:#052e16;color:#4ade80}
+.tipo-btn.active-u{background:#2d0b0b;color:#f87171}
+
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cat-btn{padding:16px 12px;border-radius:14px;border:2px solid #1e1e2e;background:#111;color:#444;font-weight:700;font-size:15px;cursor:pointer;transition:all 0.15s}
+
+input[type=number]{width:100%;padding:18px 20px;border-radius:16px;border:1px solid #1e1e2e;background:#111;color:#f0f0f5;font-size:32px;font-weight:700;text-align:center;outline:none;-webkit-appearance:none}
+input[type=text]{width:100%;padding:14px 16px;border-radius:14px;border:1px solid #1e1e2e;background:#111;color:#f0f0f5;font-size:15px;outline:none}
+input[type=date]{width:100%;padding:14px 16px;border-radius:14px;border:1px solid #1e1e2e;background:#111;color:#f0f0f5;font-size:15px;outline:none;-webkit-appearance:none;appearance:none}
+
+.btn-registra{padding:18px;border-radius:16px;border:none;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;font-weight:700;font-size:17px;cursor:pointer;width:100%;transition:background 0.3s}
+.btn-registra.flash{background:#22c55e}
+
+.movimento{background:#111;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12;border:1px solid #1a1a2e;margin-bottom:8px}
+.mov-icon{width:44px;height:44px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px}
+.mov-info{flex:1;min-width:0}
+.mov-cat{font-weight:600;font-size:14px}
+.mov-sub{font-size:11px;color:#444;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mov-importo{font-weight:700;font-size:16px;flex-shrink:0;margin:0 8px}
+.mov-del{background:#1a1a2e;border:none;color:#444;cursor:pointer;width:30px;height:30px;border-radius:8px;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+.empty{text-align:center;padding:60px 0;color:#333}
+.empty-ico{font-size:50px}
+
+.rip-card{background:#111;border-radius:16px;padding:18px;border:1px solid #1a1a2e}
+.rip-title{font-size:10px;color:#444;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;font-weight:600}
+.riga-cat{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.bar-wrap{height:6px;background:#1a1a2e;border-radius:4px;overflow:hidden;margin-top:6px}
+.bar-fill{height:100%;border-radius:4px}
+
+.bottomnav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;
+  background:rgba(10,10,15,0.97);border-top:1px solid #1a1a2e;
+  display:flex;padding-bottom:env(safe-area-inset-bottom,0);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+}
+.nav-btn{flex:1;padding:12px 0 14px;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav-emoji{font-size:22px}
+.nav-label{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.nav-dot{width:20px;height:2px;background:#3b82f6;border-radius:1px;margin-top:1px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="header-title-small">Registro</div>
+      <div class="header-title">💼 Lavoro</div>
+    </div>
+    <button class="filtro-badge" id="filtro-badge" onclick="clearMese()" style="display:none"></button>
+  </div>
+  <div class="totali">
+    <div class="tot-card" style="background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2)">
+      <div class="tot-lbl" style="color:rgba(134,239,172,0.7)">Entrate</div>
+      <div class="tot-val" id="tot-e" style="color:#4ade80">€ 0,00</div>
+    </div>
+    <div class="tot-card" style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2)">
+      <div class="tot-lbl" style="color:rgba(252,165,165,0.7)">Uscite</div>
+      <div class="tot-val" id="tot-u" style="color:#f87171">€ 0,00</div>
+    </div>
+    <div class="tot-card" id="saldo-card" style="background:rgba(96,165,250,0.08);border:1px solid rgba(96,165,250,0.2)">
+      <div class="tot-lbl" id="saldo-lbl" style="color:rgba(147,197,253,0.7)">Saldo</div>
+      <div class="tot-val" id="tot-s" style="color:#60a5fa">€ 0,00</div>
+    </div>
+  </div>
+  <div class="mesi-scroll" id="mesi-scroll"></div>
+</div>
+
+<div class="content">
+  <!-- AGGIUNGI -->
+  <div class="section active" id="sec-aggiungi">
+    <div class="tipo-toggle">
+      <button class="tipo-btn active-e" id="btn-e" onclick="setTipo('e')">⬆️ Entrata</button>
+      <button class="tipo-btn" id="btn-u" onclick="setTipo('u')">⬇️ Uscita</button>
+    </div>
+    <div>
+      <span class="field-label">Categoria</span>
+      <div class="cat-grid" id="cat-grid"></div>
+    </div>
+    <div>
+      <span class="field-label">Importo €</span>
+      <input type="number" inputmode="decimal" placeholder="0,00" id="inp-importo">
+    </div>
+    <div>
+      <span class="field-label">Nota (opzionale)</span>
+      <input type="text" placeholder="es. Cliente Rossi, A14..." id="inp-nota">
+    </div>
+    <div>
+      <span class="field-label">Data</span>
+      <input type="date" id="inp-data">
+    </div>
+    <button class="btn-registra" id="btn-registra" onclick="aggiungi()">Registra</button>
+  </div>
+
+  <!-- LISTA -->
+  <div class="section" id="sec-lista">
+    <div id="lista"></div>
+  </div>
+
+  <!-- RIEPILOGO -->
+  <div class="section" id="sec-riepilogo">
+    <div class="rip-card">
+      <div class="rip-title">Entrate per metodo</div>
+      <div id="rip-e"></div>
+    </div>
+    <div class="rip-card">
+      <div class="rip-title">Uscite per categoria</div>
+      <div id="rip-u"></div>
+    </div>
+    <div class="rip-card" style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:16px;font-weight:700">Saldo netto</span>
+      <span id="rip-saldo" style="font-size:26px;font-weight:800;color:#4ade80">€ 0,00</span>
+    </div>
+  </div>
+</div>
+
+<div class="bottomnav">
+  <button class="nav-btn" onclick="setTab('aggiungi')">
+    <span class="nav-emoji">➕</span>
+    <span class="nav-label" id="nl-aggiungi" style="color:#3b82f6">Aggiungi</span>
+    <div class="nav-dot" id="nd-aggiungi"></div>
+  </button>
+  <button class="nav-btn" onclick="setTab('lista')">
+    <span class="nav-emoji">📋</span>
+    <span class="nav-label" id="nl-lista" style="color:#333">Lista</span>
+    <div class="nav-dot" id="nd-lista" style="display:none"></div>
+  </button>
+  <button class="nav-btn" onclick="setTab('riepilogo')">
+    <span class="nav-emoji">📊</span>
+    <span class="nav-label" id="nl-riepilogo" style="color:#333">Riepilogo</span>
+    <div class="nav-dot" id="nd-riepilogo" style="display:none"></div>
+  </button>
+</div>
+
+<script>
+const COLORI={Gasolio:"#f59e0b",Pranzo:"#10b981",Ricambi:"#6366f1",Altro:"#94a3b8",Contanti:"#22c55e",POS:"#3b82f6"};
+const ICO={Gasolio:"⛽",Pranzo:"🍽️",Ricambi:"🔧",Altro:"📦",Contanti:"💵",POS:"💳"};
+const CAT_E=["Contanti","POS"];
+const CAT_U=["Gasolio","Pranzo","Ricambi","Altro"];
+
+let movimenti=[];
+try{movimenti=JSON.parse(localStorage.getItem("registro_v2")||"[]");}catch{}
+let tipo="e",cat="Contanti",tabAttiva="aggiungi",filtroMese="";
+
+function salva(){try{localStorage.setItem("registro_v2",JSON.stringify(movimenti));}catch{}}
+function fmt(n){return n.toLocaleString("it-IT",{style:"currency",currency:"EUR"});}
+function oggi(){return new Date().toISOString().split("T")[0];}
+function fmtData(d){return new Date(d+"T12:00:00").toLocaleDateString("it-IT",{day:"2-digit",month:"short"});}
+function fmtMese(m){return new Date(m+"-15").toLocaleDateString("it-IT",{month:"short",year:"numeric"});}
+
+document.getElementById("inp-data").value=oggi();
+
+function setTipo(t){
+  tipo=t; cat=t==="e"?"Contanti":"Gasolio";
+  document.getElementById("btn-e").className="tipo-btn"+(t==="e"?" active-e":"");
+  document.getElementById("btn-u").className="tipo-btn"+(t==="u"?" active-u":"");
+  renderCat();
+}
+
+function renderCat(){
+  const cats=tipo==="e"?CAT_E:CAT_U;
+  document.getElementById("cat-grid").innerHTML=cats.map(c=>{
+    const a=cat===c;const col=COLORI[c];
+    return`<button class="cat-btn" onclick="setCat('${c}')"
+      style="border-color:${a?col:"#1e1e2e"};background:${a?col+"18":"#111"};color:${a?col:"#444"}">
+      ${ICO[c]} ${c}</button>`;
+  }).join("");
+}
+
+function setCat(c){cat=c;renderCat();}
+
+function aggiungi(){
+  const imp=parseFloat(document.getElementById("inp-importo").value.replace(",","."));
+  if(!imp||imp<=0){
+    const el=document.getElementById("inp-importo");
+    el.style.borderColor="#ef4444";setTimeout(()=>el.style.borderColor="#1e1e2e",1000);return;
+  }
+  const nota=document.getElementById("inp-nota").value.trim();
+  const data=document.getElementById("inp-data").value||oggi();
+  movimenti.unshift({id:Date.now(),tipo,cat,importo:imp,nota,data});
+  salva();
+  document.getElementById("inp-importo").value="";
+  document.getElementById("inp-nota").value="";
+  document.getElementById("inp-data").value=oggi();
+  const btn=document.getElementById("btn-registra");
+  btn.textContent="✓ Salvato!";btn.classList.add("flash");
+  setTimeout(()=>{btn.textContent="Registra";btn.classList.remove("flash");},800);
+  setTab("lista");render();
+}
+
+function elimina(id){
+  if(!confirm("Eliminare questo movimento?"))return;
+  movimenti=movimenti.filter(m=>m.id!==id);salva();render();
+}
+
+function getMf(){return filtroMese?movimenti.filter(m=>m.data.startsWith(filtroMese)):movimenti;}
+
+function setTab(t){
+  tabAttiva=t;
+  ["aggiungi","lista","riepilogo"].forEach(x=>{
+    document.getElementById("sec-"+x).className="section"+(x===t?" active":"");
+    document.getElementById("nl-"+x).style.color=x===t?"#3b82f6":"#333";
+    document.getElementById("nd-"+x).style.display=x===t?"block":"none";
+  });
+  render();
+}
+
+function setMese(m){filtroMese=m;render();}
+function clearMese(){filtroMese="";render();}
+
+function render(){
+  const mf=getMf();
+  const totE=mf.filter(m=>m.tipo==="e").reduce((s,m)=>s+m.importo,0);
+  const totU=mf.filter(m=>m.tipo==="u").reduce((s,m)=>s+m.importo,0);
+  const saldo=totE-totU;
+
+  document.getElementById("tot-e").textContent=fmt(totE);
+  document.getElementById("tot-u").textContent=fmt(totU);
+  document.getElementById("tot-s").textContent=fmt(saldo);
+  document.getElementById("tot-s").style.color=saldo>=0?"#60a5fa":"#fb923c";
+
+  // filtro badge
+  const badge=document.getElementById("filtro-badge");
+  if(filtroMese){badge.style.display="block";badge.textContent=fmtMese(filtroMese)+" ✕";}
+  else badge.style.display="none";
+
+  // mesi
+  const mesiSet=[...new Set(movimenti.map(m=>m.data.slice(0,7)))].sort().reverse();
+  const ms=document.getElementById("mesi-scroll");
+  if(mesiSet.length>0){
+    ms.innerHTML=["", ...mesiSet].map(m=>{
+      const a=filtroMese===m;
+      const lbl=m?fmtMese(m):"Tutti";
+      return`<button class="mese-btn" onclick="setMese('${m}')"
+        style="background:${a?"#3b82f6":"#1a1a2e"};color:${a?"#fff":"#888"}">${lbl}</button>`;
+    }).join("");
+  }
+
+  // lista
+  const lista=document.getElementById("lista");
+  if(mf.length===0){
+    lista.innerHTML=`<div class="empty"><div class="empty-ico">📭</div><div style="margin-top:10px;font-size:15px">Nessun movimento</div><div style="margin-top:4px;font-size:13px;color:#2a2a3a">Tocca + per aggiungere</div></div>`;
+  }else{
+    lista.innerHTML=mf.map(m=>{
+      const iconBg=m.tipo==="e"?"#052e16":"#2d0b0b";
+      const col=m.tipo==="e"?"#4ade80":"#f87171";
+      const segno=m.tipo==="e"?"+":"-";
+      const sub=m.nota?`${fmtData(m.data)} · ${m.nota}`:fmtData(m.data);
+      return`<div class="movimento" style="gap:12px">
+        <div class="mov-icon" style="background:${iconBg}">${ICO[m.cat]||"📦"}</div>
+        <div class="mov-info">
+          <div class="mov-cat">${m.cat}</div>
+          <div class="mov-sub">${sub}</div>
+        </div>
+        <div class="mov-importo" style="color:${col}">${segno}${fmt(m.importo)}</div>
+        <button class="mov-del" onclick="elimina(${m.id})">×</button>
+      </div>`;
+    }).join("");
+  }
+
+  // riepilogo entrate
+  const ripE=document.getElementById("rip-e");
+  let rowsE=CAT_E.map(c=>{
+    const tot=mf.filter(m=>m.tipo==="e"&&m.cat===c).reduce((s,m)=>s+m.importo,0);
+    if(!tot)return"";
+    return`<div class="riga-cat">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="dot" style="background:${COLORI[c]}"></div>
+        <span style="font-size:14px">${ICO[c]} ${c}</span>
+      </div>
+      <span style="font-weight:700;color:#4ade80">${fmt(tot)}</span>
+    </div>`;
+  }).join("");
+  ripE.innerHTML=rowsE||`<div style="color:#333;font-size:14px">Nessuna entrata</div>`;
+
+  // riepilogo uscite
+  const ripU=document.getElementById("rip-u");
+  const catMap={};
+  mf.filter(m=>m.tipo==="u").forEach(m=>{catMap[m.cat]=(catMap[m.cat]||0)+m.importo;});
+  const catArr=Object.entries(catMap).sort((a,b)=>b[1]-a[1]);
+  if(!catArr.length){ripU.innerHTML=`<div style="color:#333;font-size:14px">Nessuna uscita</div>`;}
+  else{
+    ripU.innerHTML=catArr.map(([c,tot])=>{
+      const perc=totU>0?(tot/totU)*100:0;
+      return`<div style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span style="font-size:14px">${ICO[c]||"📦"} ${c}</span>
+          <span style="font-weight:700;color:#f87171">${fmt(tot)}</span>
+        </div>
+        <div class="bar-wrap"><div class="bar-fill" style="width:${perc}%;background:${COLORI[c]}"></div></div>
+      </div>`;
+    }).join("");
+  }
+
+  const rs=document.getElementById("rip-saldo");
+  rs.textContent=fmt(saldo);rs.style.color=saldo>=0?"#4ade80":"#f87171";
+}
+
+renderCat();render();
+
+// Service Worker per funzionare offline
+if('serviceWorker' in navigator){
+  const sw=`
+self.addEventListener('install',e=>e.waitUntil(
+  caches.open('registro-v1').then(c=>c.addAll(['./','/registro.html']))
+));
+self.addEventListener('fetch',e=>e.respondWith(
+  caches.match(e.request).then(r=>r||fetch(e.request))
+));`;
+  const blob=new Blob([sw],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+}
+</script>
+</body>
+</html>
